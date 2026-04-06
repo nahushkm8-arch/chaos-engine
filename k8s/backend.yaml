@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: chaos-shield-backend
+  namespace: default
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: chaos-shield-backend
+  template:
+    metadata:
+      labels:
+        app: chaos-shield-backend
+    spec:
+      serviceAccountName: chaos-shield-sa
+      containers:
+      - name: backend
+        image: nahush/chaos-shield-backend:latest
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 4000
+        env:
+        - name: NAMESPACE
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.namespace
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: chaos-shield-backend
+  namespace: default
+  labels:
+    app: chaos-shield-backend
+spec:
+  type: ClusterIP
+  selector:
+    app: chaos-shield-backend
+  ports:
+  - port: 4000
+    targetPort: 4000

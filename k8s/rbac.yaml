@@ -1,0 +1,32 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: chaos-shield-sa
+  namespace: default
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: chaos-shield-role
+  namespace: default
+rules:
+- apiGroups: [""]
+  resources: ["pods"]
+  verbs: ["get", "list", "delete"]
+- apiGroups: ["apps"]
+  resources: ["deployments"]
+  verbs: ["get", "list", "patch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: chaos-shield-rolebinding
+  namespace: default
+subjects:
+- kind: ServiceAccount
+  name: chaos-shield-sa
+  namespace: default
+roleRef:
+  kind: Role
+  name: chaos-shield-role
+  apiGroup: rbac.authorization.k8s.io
